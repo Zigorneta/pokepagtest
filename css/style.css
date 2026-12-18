@@ -78,3 +78,5 @@ table tr.clk:hover{background:#1b2130}
 .mvinfo .tip{display:none;position:absolute;bottom:130%;right:-4px;width:240px;max-width:70vw;background:#0b0f1d;border:1px solid #8f9ac8;border-radius:8px;padding:.5rem .6rem;font-size:.78rem;font-weight:400;line-height:1.35;text-align:left;color:#e8ecf8;z-index:20;box-shadow:0 4px 14px #000a}
 .mvinfo:hover .tip,.mvinfo:focus .tip{display:block}
 .tip .e2{color:#5bdc7a}.tip .eh{color:#ffb454}.tip .e0{color:#ff6b6b}
+
+.mvinfo.l{display:inline-flex;vertical-align:middle}.mvinfo.l .tip{left:-4px;right:auto}

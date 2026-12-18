@@ -1,6 +1,6 @@
 // Experiencia, niveles, movimientos al subir, aprendizaje y evolución.
-import { api, speciesNameEs } from "./data.js?v=13";
-import { STATS, MAX_EV_STAT, MAX_EV_TOTAL, MAX_LEVEL } from "./pokemon.js?v=13";
+import { api, speciesNameEs } from "./data.js?v=14";
+import { STATS, MAX_EV_STAT, MAX_EV_TOTAL, MAX_LEVEL } from "./pokemon.js?v=14";
 
 const GROWTH = {
   fast: (n) => 0.8 * n ** 3,

@@ -1,10 +1,10 @@
 // Ficha ampliada del Pokémon: objetos, movimientos, evolución, IVs/EVs; y la calculadora de tipos.
-import { ctx, html, toast } from "./ctx.js?v=13";
-import { esc, money, pretty } from "./util.js?v=13";
-import * as P from "./pokemon.js?v=13";
-import { api, moveNameEs, typeNameEs } from "./data.js?v=13";
-import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=13";
-import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=13";
+import { ctx, html, toast } from "./ctx.js?v=14";
+import { esc, money, pretty, typeEs } from "./util.js?v=14";
+import * as P from "./pokemon.js?v=14";
+import { api, moveNameEs, moveDescEs, typeNameEs } from "./data.js?v=14";
+import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=14";
+import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=14";
 
 const cfg = () => ctx.state.config;
 const find = (uid) => { const s = ctx.state.save; const m = s.team.find((x) => x.uid === uid) || s.boxes.flat().find((x) => x.uid === uid); return m; };
@@ -26,6 +26,14 @@ export async function matchup(defTypes) {
   return out;
 }
 
+
+const CLASS_ES = { physical: "Físico", special: "Especial", status: "Estado" };
+/** Globo "?" con la información de un movimiento (sin rival: no hay efectividad). */
+async function moveTip(slug, name) {
+  let m, desc = "";
+  try { m = await api(`move/${slug}`); desc = await moveDescEs(slug); } catch { return ""; }
+  return `<span class="mvinfo l" tabindex="0" aria-label="Información del movimiento">?<span class="tip"><b>${esc(name)}</b> · ${esc(typeEs(m.type.name))} · ${CLASS_ES[m.damage_class.name] || ""}<br>${esc(desc)}<br>Potencia: ${m.power ?? "—"} · Precisión: ${m.accuracy == null ? "no falla" : m.accuracy + "%"} · PP ${m.pp ?? "—"}</span></span>`;
+}
 export async function monExtras(mon) {
   const s = ctx.state.save, items = s.items || {};
   const xp = await xpInfo(mon);
@@ -35,6 +43,7 @@ export async function monExtras(mon) {
   const usable = itemIds.filter((i) => { const it = itemInfo(i); return it && !it.held && !it.ball; });
   const heldName = mon.item ? await itemName(mon.item) : "ninguno";
   const mv = await Promise.all(mon.moves.map(moveNameEs));
+  const mvTips = await Promise.all(mon.moves.map((slug, i) => moveTip(slug, mv[i])));
   // aprendizaje pendiente
   let pending = "";
   if (mon.learn?.length) {
@@ -57,10 +66,10 @@ export async function monExtras(mon) {
   return `${pending}
   <div class="card"><h2>Experiencia</h2><div class="bar"><span style="width:${barPct}%"></span></div>
     <p class="muted">${xp.next ? `${xp.cur - xp.floor}/${xp.next - xp.floor} PX para el nivel ${mon.level + 1}` : "Nivel máximo"}</p></div>
-  <div class="card"><h2>Movimientos</h2><ul>${mv.map((x, i) => `<li>${esc(x)}</li>`).join("")}</ul>
-    ${rel.length ? `<h3>Recordar movimiento (${money(cfg().relearnCost)})</h3><div class="row"><select id="relearn">${rel.map((m, i) => `<option value="${m}">${esc(relNames[i])}</option>`).join("")}</select>
+  <div class="card"><h2>Movimientos</h2><ul>${mv.map((x, i) => `<li>${esc(x)} ${mvTips[i]}</li>`).join("")}</ul>
+    ${rel.length ? `<h3>Recordar movimiento (${money(cfg().relearnCost)})</h3><div class="row"><select id="relearn" data-a="relearn-pick">${rel.map((m, i) => `<option value="${m}">${esc(relNames[i])}</option>`).join("")}</select>
     ${mon.moves.length >= 4 ? `<select id="relearn-forget">${mv.map((x, i) => `<option value="${i}">olvidar: ${esc(x)}</option>`).join("")}</select>` : ""}
-    <button data-a="mon-relearn" data-uid="${mon.uid}">Recordar</button></div>` : ""}</div>
+    <button data-a="mon-relearn" data-uid="${mon.uid}">Recordar</button> <span id="relinfo"></span></div>` : ""}</div>
   <div class="card"><h2>Objetos</h2>
     <p>Objeto equipado: <strong>${esc(heldName)}</strong> ${mon.item ? `<button class="secondary" data-a="mon-unequip" data-uid="${mon.uid}">Quitar</button>` : ""}</p>
     ${held.length ? `<div class="row"><select id="equip">${held.map((i) => `<option value="${esc(i)}">${esc(names[i])} ×${items[i]}</option>`).join("")}</select><button data-a="mon-equip" data-uid="${mon.uid}">Equipar</button></div>` : `<p class="muted">No tienes objetos para llevar (Tienda → Objetos para llevar, Megapiedras, Cristales Z…).</p>`}
@@ -89,6 +98,7 @@ A["mon-use"] = async (el) => {
 };
 A["mon-forget"] = async (el) => { const m = find(el.dataset.uid); const mvn = m.learn.shift(); m.moves[+el.dataset.i] = mvn; await after(m, "¡Movimiento aprendido!"); };
 A["mon-skip"] = async (el) => { const m = find(el.dataset.uid); m.learn.shift(); await after(m); };
+A["relearn-pick"] = async (el) => { const t = document.getElementById("relinfo"); if (t) t.innerHTML = await moveTip(el.value, el.options[el.selectedIndex].text); };
 A["mon-relearn"] = async (el) => {
   const m = find(el.dataset.uid), s = ctx.state.save; const mv = document.getElementById("relearn").value;
   if (s.money < cfg().relearnCost) return toast("No tienes dinero suficiente.");
