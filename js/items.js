@@ -1,8 +1,8 @@
 // Catálogo de objetos, precios y efectos.
-import { api, typeNameEs } from "./data.js?v=15";
-import * as P from "./pokemon.js?v=15";
-import { setLevel } from "./progress.js?v=15";
-import { pretty } from "./util.js?v=15";
+import { api, typeNameEs } from "./data.js?v=16";
+import * as P from "./pokemon.js?v=16";
+import { setLevel } from "./progress.js?v=16";
+import { pretty } from "./util.js?v=16";
 
 const TYPES = ["normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"];
 const MEGA = ["abomasite", "absolite", "aerodactylite", "aggronite", "alakazite", "altarianite", "ampharosite", "audinite", "banettite", "beedrillite", "blastoisinite", "blazikenite", "cameruptite", "charizardite-x", "charizardite-y", "diancite", "galladite", "garchompite", "gardevoirite", "gengarite", "glalitite", "gyaradosite", "heracronite", "houndoominite", "kangaskhanite", "latiasite", "latiosite", "lopunnite", "lucarionite", "manectite", "mawilite", "medichamite", "metagrossite", "mewtwonite-x", "mewtwonite-y", "pidgeotite", "pinsirite", "sablenite", "salamencite", "sceptilite", "scizorite", "sharpedonite", "slowbronite", "steelixite", "swampertite", "tyranitarite", "venusaurite"];

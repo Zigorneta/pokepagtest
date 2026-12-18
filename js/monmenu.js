@@ -1,10 +1,10 @@
 // Ficha ampliada del Pokémon: objetos, movimientos, evolución, IVs/EVs; y la calculadora de tipos.
-import { ctx, html, toast } from "./ctx.js?v=15";
-import { esc, money, pretty, typeEs } from "./util.js?v=15";
-import * as P from "./pokemon.js?v=15";
-import { api, moveNameEs, moveDescEs, typeNameEs } from "./data.js?v=15";
-import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=15";
-import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=15";
+import { ctx, html, toast } from "./ctx.js?v=16";
+import { esc, money, pretty, typeEs } from "./util.js?v=16";
+import * as P from "./pokemon.js?v=16";
+import { api, moveNameEs, moveDescEs, typeNameEs } from "./data.js?v=16";
+import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=16";
+import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=16";
 
 const cfg = () => ctx.state.config;
 const find = (uid) => { const s = ctx.state.save; const m = s.team.find((x) => x.uid === uid) || s.boxes.flat().find((x) => x.uid === uid); return m; };
@@ -48,8 +48,8 @@ export async function monExtras(mon) {
   let pending = "";
   if (mon.learn?.length) {
     const nm = await moveNameEs(mon.learn[0]);
-    pending = `<div class="help"><strong>${esc(mon.nickname || mon.name)} quiere aprender ${esc(nm)}.</strong> ¿Qué movimiento olvida?
-      <div class="row">${mon.moves.map((m, i) => `<button class="secondary" data-a="mon-forget" data-uid="${mon.uid}" data-i="${i}">${esc(mv[i])}</button>`).join("")}<button class="secondary" data-a="mon-skip" data-uid="${mon.uid}">No aprenderlo</button></div></div>`;
+    pending = `<div class="help"><strong>${esc(mon.nickname || mon.name)} quiere aprender ${esc(nm)}.</strong> ${await moveTip(mon.learn[0], nm)} ¿Qué movimiento olvida?
+      <div class="row">${mon.moves.map((m, i) => `<button class="secondary" data-a="mon-forget" data-uid="${mon.uid}" data-i="${i}">${esc(mv[i])}</button>${mvTips[i]}`).join("")}<button class="secondary" data-a="mon-skip" data-uid="${mon.uid}">No aprenderlo</button></div></div>`;
   }
   const rel = (await relearnable(mon)).slice(0, 80);
   const relNames = await Promise.all(rel.map(moveNameEs));

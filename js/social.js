@@ -1,12 +1,12 @@
 // Ranking, perfiles, intercambios (con depósito) y PvP sincronizado por Firestore.
-import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, runTransaction, arrayUnion } from "./firebase.js?v=15";
-import { ctx, html, toast, onLeave } from "./ctx.js?v=15";
-import { esc, money, pretty } from "./util.js?v=15";
-import * as P from "./pokemon.js?v=15";
-import { medalLabel, receiveMon, REGIONS, mechUi, loadMech } from "./world.js?v=15";
-import { evolutionOptions, evolve } from "./progress.js?v=15";
-import { loadSim, Duel, monToSet, describeLines, teamWarnings, MECHS } from "./engine.js?v=15";
-import { battleHtml, preloadMoveNames } from "./battleui.js?v=15";
+import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, runTransaction, arrayUnion } from "./firebase.js?v=16";
+import { ctx, html, toast, onLeave } from "./ctx.js?v=16";
+import { esc, money, pretty } from "./util.js?v=16";
+import * as P from "./pokemon.js?v=16";
+import { medalLabel, receiveMon, REGIONS, mechUi, loadMech } from "./world.js?v=16";
+import { evolutionOptions, evolve } from "./progress.js?v=16";
+import { loadSim, Duel, monToSet, describeLines, teamWarnings, MECHS } from "./engine.js?v=16";
+import { battleHtml, preloadMoveNames } from "./battleui.js?v=16";
 
 const me = () => ctx.state.user.uid;
 const myName = () => ctx.state.username;

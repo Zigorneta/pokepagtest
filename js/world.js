@@ -1,12 +1,12 @@
 // Mundo: regiones, búsqueda de Pokémon, tienda, mochila, combates contra entrenadores y modo historia.
-import { ctx, html, toast } from "./ctx.js?v=15";
-import { esc, money, pretty } from "./util.js?v=15";
-import * as P from "./pokemon.js?v=15";
-import { api, speciesNameEs, typeNameEs } from "./data.js?v=15";
-import { runBattle } from "./battleui.js?v=15";
-import { MECHS } from "./engine.js?v=15";
-import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=15";
-import { gainXp, xpReward, addEvs } from "./progress.js?v=15";
+import { ctx, html, toast } from "./ctx.js?v=16";
+import { esc, money, pretty } from "./util.js?v=16";
+import * as P from "./pokemon.js?v=16";
+import { api, speciesNameEs, typeNameEs } from "./data.js?v=16";
+import { runBattle } from "./battleui.js?v=16";
+import { MECHS } from "./engine.js?v=16";
+import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=16";
+import { gainXp, xpReward, addEvs } from "./progress.js?v=16";
 
 const UB = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 export const REGIONS = {
