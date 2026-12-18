@@ -90,18 +90,18 @@ async function route() {
   renderTop();
   try {
     const hash = location.hash || "#/";
-    if (hash === "#/creditos") return credits();
+    if (hash === "#/creditos") return await credits();
     if (state.access === "loading") return ($app.innerHTML = `<p class="muted">Cargando…</p>`);
     if (state.access === "out") return loginView();
     if (state.access === "denied") return deniedView();
     if (state.access === "error") return errorView(state.error);
-    if (hash === "#/admin" && state.isAdmin) return adminView($app, { state, db });
-    if (!state.save) return starterView();
-    if (hash === "#/team") return teamView();
-    if (hash === "#/pc") return pcView();
-    if (hash.startsWith("#/mon/")) return monView(hash.slice(6));
-    if (hash === "#/admin" && state.isAdmin) return adminView($app, { state, db });
-    return homeView();
+    if (hash === "#/admin" && state.isAdmin) return await adminView($app, { state, db });
+    if (!state.save) return await starterView();
+    if (hash === "#/team") return await teamView();
+    if (hash === "#/pc") return await pcView();
+    if (hash.startsWith("#/mon/")) return await monView(hash.slice(6));
+    if (hash === "#/admin" && state.isAdmin) return await adminView($app, { state, db });
+    return await homeView();
   } catch (e) { errorView(e); }
 }
 
