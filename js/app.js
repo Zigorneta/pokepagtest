@@ -33,9 +33,13 @@ async function loadConfig() {
 async function loadSave() {
   const snap = await getDoc(doc(db, "saves", state.user.uid));
   state.save = snap.exists() ? snap.data() : null;
+  // Firestore no admite arrays anidados: las cajas se guardan como [{mons:[...]}]
+  if (state.save) state.save.boxes = (state.save.boxes || []).map((b) => (Array.isArray(b) ? b : b.mons || []));
+  if (state.save && !state.save.boxes.length) state.save.boxes = [[]];
 }
 async function persist() {
-  await setDoc(doc(db, "saves", state.user.uid), state.save);
+  const data = { ...state.save, boxes: state.save.boxes.map((mons) => ({ mons })) };
+  await setDoc(doc(db, "saves", state.user.uid), data);
   const lead = state.save.team[0];
   await setDoc(doc(db, "players", state.user.uid), {
     username: state.username,
