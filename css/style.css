@@ -56,7 +56,7 @@ td, th { padding: .3rem .4rem; text-align: left; border-bottom: 1px solid #333a7
 .clk{cursor:pointer}
 .okmsg{color:#4cc16a}
 .battle .field{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-items:center;margin:.5rem 0}
-.bspr{width:96px;height:96px;image-rendering:pixelated;object-fit:contain}
+.bspr{width:96px;height:96px;image-rendering:pixelated;object-fit:contain;transition:transform .3s}.bspr.dyna{transform:scale(1.6);filter:drop-shadow(0 0 8px #e8344f) saturate(1.4)}
 .side{display:flex;align-items:center;gap:.4rem}
 .bpanel{flex:1;background:#1b2130;border-radius:.6rem;padding:.4rem .6rem;min-width:0}
 .hpbar{height:.6rem;background:#0b0e16;border-radius:.4rem;overflow:hidden}

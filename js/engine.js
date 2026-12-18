@@ -109,7 +109,7 @@ export class Duel {
     const foeId = me === "p1" ? "p2" : "p1";
     const pk = (p) => p && ({
       name: p.name, level: p.level, hp: p.hp, maxhp: p.maxhp, status: p.status || "", fainted: p.fainted,
-      pct: p.maxhp ? Math.round((p.hp / p.maxhp) * 100) : 0, types: p.getTypes ? p.getTypes() : [], tera: p.terastallized || "", species: p.species.name,
+      pct: p.maxhp ? Math.round((p.hp / p.maxhp) * 100) : 0, types: p.getTypes ? p.getTypes() : [], tera: p.terastallized || "", species: p.species.name, forme: p.species.forme || "", spriteid: p.species.spriteid || "",
       boosts: p.boosts, dyna: !!p.volatiles?.dynamax,
     });
     const s = this.side(me), f = this.side(foeId);

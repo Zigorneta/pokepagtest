@@ -1,11 +1,11 @@
 // Pantalla de combate (jugador contra IA o contra un rival remoto) sobre engine.js
-import { ctx, html, onLeave } from "./ctx.js?v=11";
-import { esc, typeEs } from "./util.js?v=11";
-import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=11";
-import { moveNameEs } from "./data.js?v=11";
-import { spriteUrl } from "./pokemon.js?v=11";
-import { bagCount, itemName, itemInfo } from "./items.js?v=11";
-import { api } from "./data.js?v=11";
+import { ctx, html, onLeave } from "./ctx.js?v=12";
+import { esc, typeEs } from "./util.js?v=12";
+import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=12";
+import { moveNameEs } from "./data.js?v=12";
+import { spriteUrl } from "./pokemon.js?v=12";
+import { bagCount, itemName, itemInfo } from "./items.js?v=12";
+import { api } from "./data.js?v=12";
 
 export const TYPE_COLOR = { Normal: "#a8a77a", Fire: "#ee8130", Water: "#6390f0", Electric: "#f7d02c", Grass: "#7ac74c", Ice: "#96d9d6", Fighting: "#c22e28", Poison: "#a33ea1", Ground: "#e2bf65", Flying: "#a98ff3", Psychic: "#f95587", Bug: "#a6b91a", Rock: "#b6a136", Ghost: "#735797", Dragon: "#6f35fc", Dark: "#705746", Steel: "#b7b7ce", Fairy: "#d685ad", "???": "#777" };
 export const hpColor = (p) => (p > 50 ? "#4cc16a" : p > 20 ? "#e5c038" : "#e5484d");
@@ -17,11 +17,15 @@ export async function preloadMoveNames(mons) {
   return out;
 }
 
-const spr = (mon, snapP, sim) => { const id = mon ? (mon.formId || mon.speciesId) : sim.Dex.species.get(snapP.species).num; return spriteUrl(id, mon ? mon.shiny : false); };
+const isAlt = (p) => /^(Mega|Primal)/.test(p.forme || "");
+const dispName = (p) => { const f = p.forme || ""; if (f.startsWith("Mega")) return `Mega ${p.name}${f.slice(4).replace("-", " ")}`; if (f.startsWith("Primal")) return `${p.name} Primigenio`; return p.name; };
+const sprCls = (p) => (p.dyna ? "bspr dyna" : p.tera ? "bspr tera" : "bspr");
+const sprStyle = (p) => (p.tera && !p.dyna ? ` style="filter:drop-shadow(0 0 6px ${TYPE_COLOR[p.tera] || "#fff"})"` : "");
+const spr = (mon, snapP, sim) => { if (isAlt(snapP) && snapP.spriteid) return `https://play.pokemonshowdown.com/sprites/gen5/${snapP.spriteid}.png`; const id = mon ? (mon.formId || mon.speciesId) : sim.Dex.species.get(snapP.species).num; return spriteUrl(id, mon ? mon.shiny : false); };
 // HTML completo de la pantalla de combate desde el punto de vista de `me`
 export function battleHtml(duel, me, st) {
   const { sim, moveEs, mech } = st; const snap = duel.snapshot(me); const req = snap.req;
-  const panel = (p, mine) => (!p ? "" : `<div class="bpanel ${mine ? "mine" : "foe"}"><div class="bhead"><strong>${esc(p.name)}</strong> <span class="muted">Nv. ${p.level}</span>
+  const panel = (p, mine) => (!p ? "" : `<div class="bpanel ${mine ? "mine" : "foe"}"><div class="bhead"><strong>${esc(dispName(p))}</strong> <span class="muted">Nv. ${p.level}</span>
     ${p.status ? `<span class="badge">${esc(p.status.toUpperCase())}</span>` : ""}${p.tera ? `<span class="badge" style="background:${TYPE_COLOR[p.tera]}">Tera ${esc(p.tera)}</span>` : ""}${p.dyna ? `<span class="badge">Dynamax</span>` : ""}</div>
     <div class="hpbar"><span style="width:${p.pct}%;background:${hpColor(p.pct)}"></span></div><div class="muted">${mine ? `${p.hp}/${p.maxhp} PS` : `${p.pct}% PS`}</div></div>`);
   let actions = st.end || "";
@@ -41,8 +45,8 @@ export function battleHtml(duel, me, st) {
     }
   }
   return `<div class="card battle"><h2>${esc(st.title || "Combate")}</h2>
-    <div class="field"><div class="side foe">${panel(snap.foe, false)}${snap.foe ? `<img class="bspr" src="${spr(st.foeSprite, snap.foe, sim)}" alt="">` : ""}</div>
-    <div class="side me">${snap.me ? `<img class="bspr" src="${spr(st.mySprite, snap.me, sim)}" alt="">` : ""}${panel(snap.me, true)}</div></div>
+    <div class="field"><div class="side foe">${panel(snap.foe, false)}${snap.foe ? `<img class="${sprCls(snap.foe)}"${sprStyle(snap.foe)} src="${spr(st.foeSprite, snap.foe, sim)}" alt="">` : ""}</div>
+    <div class="side me">${snap.me ? `<img class="${sprCls(snap.me)}"${sprStyle(snap.me)} src="${spr(st.mySprite, snap.me, sim)}" alt="">` : ""}${panel(snap.me, true)}</div></div>
     <div class="muted">Rival: ${snap.foeLeft} Pokémon en pie · Mecánica: ${MECHS[mech].es} · Turno ${snap.turn}${st.timer ? ` · ${st.timer}` : ""}</div>
     <div class="blog" id="blog">${st.logs.slice(-40).map((l) => `<div class="${l.startsWith("—") ? "turnl" : ""}">${esc(l)}</div>`).join("")}</div>
     <div class="bactions">${actions}</div></div>`;
