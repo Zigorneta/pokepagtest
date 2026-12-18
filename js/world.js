@@ -1,12 +1,12 @@
 // Mundo: regiones, búsqueda de Pokémon, tienda, mochila, combates contra entrenadores y modo historia.
-import { ctx, html, toast } from "./ctx.js?v=9";
-import { esc, money, pretty } from "./util.js?v=9";
-import * as P from "./pokemon.js?v=9";
-import { api, speciesNameEs, typeNameEs } from "./data.js?v=9";
-import { runBattle } from "./battleui.js?v=9";
-import { MECHS } from "./engine.js?v=9";
-import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=9";
-import { gainXp, xpReward, addEvs } from "./progress.js?v=9";
+import { ctx, html, toast } from "./ctx.js?v=10";
+import { esc, money, pretty } from "./util.js?v=10";
+import * as P from "./pokemon.js?v=10";
+import { api, speciesNameEs, typeNameEs } from "./data.js?v=10";
+import { runBattle } from "./battleui.js?v=10";
+import { MECHS } from "./engine.js?v=10";
+import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=10";
+import { gainXp, xpReward, addEvs } from "./progress.js?v=10";
 
 const UB = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 export const REGIONS = {
@@ -94,14 +94,14 @@ ctx.actions["wild-fight"] = async () => {
 // ---------- Resultado del combate: XP, EVs, dinero, captura ----------
 export async function applyXp(res, foes, trainer) {
   const save = ctx.state.save; const lines = [];
-  const part = save.team.filter((m) => res.played.has(m.uid));
+  const part = save.team.slice();
   if (!res.won && !res.caught) return lines;
   const defeated = res.caught ? [] : res.fainted;
   const total = defeated.reduce((a, f) => a + xpReward(f, trainer), 0) || (res.caught ? xpReward(foes[0], false) : 0);
-  const each = Math.ceil((total * 1.5) / Math.max(1, part.length));
+  const each = Math.max(1, Math.floor(total / Math.max(1, part.length)));
   for (const m of part) {
     const r = await gainXp(m, each);
-    defeated.forEach((f) => addEvs(m, f.yieldEv));
+    if (res.played.has(m.uid)) defeated.forEach((f) => addEvs(m, f.yieldEv));
     let t = `${m.nickname || m.name}: +${each} PX`;
     if (r.levels.length) t += ` → ¡sube al nivel ${m.level}!`;
     if (r.learned.length) t += ` Aprende ${r.learned.join(", ")}.`;

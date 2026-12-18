@@ -1,11 +1,11 @@
 // Pantalla de combate (jugador contra IA o contra un rival remoto) sobre engine.js
-import { ctx, html, onLeave } from "./ctx.js?v=9";
-import { esc, typeEs } from "./util.js?v=9";
-import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=9";
-import { moveNameEs } from "./data.js?v=9";
-import { spriteUrl } from "./pokemon.js?v=9";
-import { bagCount, itemName, itemInfo } from "./items.js?v=9";
-import { api } from "./data.js?v=9";
+import { ctx, html, onLeave } from "./ctx.js?v=10";
+import { esc, typeEs } from "./util.js?v=10";
+import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=10";
+import { moveNameEs } from "./data.js?v=10";
+import { spriteUrl } from "./pokemon.js?v=10";
+import { bagCount, itemName, itemInfo } from "./items.js?v=10";
+import { api } from "./data.js?v=10";
 
 export const TYPE_COLOR = { Normal: "#a8a77a", Fire: "#ee8130", Water: "#6390f0", Electric: "#f7d02c", Grass: "#7ac74c", Ice: "#96d9d6", Fighting: "#c22e28", Poison: "#a33ea1", Ground: "#e2bf65", Flying: "#a98ff3", Psychic: "#f95587", Bug: "#a6b91a", Rock: "#b6a136", Ghost: "#735797", Dragon: "#6f35fc", Dark: "#705746", Steel: "#b7b7ce", Fairy: "#d685ad", "???": "#777" };
 export const hpColor = (p) => (p > 50 ? "#4cc16a" : p > 20 ? "#e5c038" : "#e5484d");
