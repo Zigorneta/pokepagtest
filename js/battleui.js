@@ -1,11 +1,11 @@
 // Pantalla de combate (jugador contra IA o contra un rival remoto) sobre engine.js
-import { ctx, html, onLeave } from "./ctx.js?v=7";
-import { esc } from "./util.js?v=7";
-import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=7";
-import { moveNameEs } from "./data.js?v=7";
-import { spriteUrl } from "./pokemon.js?v=7";
-import { bagCount, itemName, itemInfo } from "./items.js?v=7";
-import { api } from "./data.js?v=7";
+import { ctx, html, onLeave } from "./ctx.js?v=8";
+import { esc } from "./util.js?v=8";
+import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=8";
+import { moveNameEs } from "./data.js?v=8";
+import { spriteUrl } from "./pokemon.js?v=8";
+import { bagCount, itemName, itemInfo } from "./items.js?v=8";
+import { api } from "./data.js?v=8";
 
 export const TYPE_COLOR = { Normal: "#a8a77a", Fire: "#ee8130", Water: "#6390f0", Electric: "#f7d02c", Grass: "#7ac74c", Ice: "#96d9d6", Fighting: "#c22e28", Poison: "#a33ea1", Ground: "#e2bf65", Flying: "#a98ff3", Psychic: "#f95587", Bug: "#a6b91a", Rock: "#b6a136", Ghost: "#735797", Dragon: "#6f35fc", Dark: "#705746", Steel: "#b7b7ce", Fairy: "#d685ad", "???": "#777" };
 export const hpColor = (p) => (p > 50 ? "#4cc16a" : p > 20 ? "#e5c038" : "#e5484d");
@@ -81,8 +81,9 @@ export async function runBattle(opts) {
     const draw = () => {
       if (dead) return;
       const snap = duel.snapshot("p1");
-      const foeMon = opts.foes[duel.side("p2").pokemon.findIndex((x) => x.isActive)] || opts.foes[0];
-      const myMon = opts.mine[duel.side("p1").pokemon.findIndex((x) => x.isActive)] || opts.mine[0];
+      const pick = (list, side) => { const a = duel.side(side).pokemon.find((x) => x.isActive); return (a && list.find((m) => (m.nickname || m.name) === a.name)) || list[0]; };
+      const foeMon = pick(opts.foes, "p2");
+      const myMon = pick(opts.mine, "p1");
       let end = "", extra = "";
       if (duel.ended || state.over) {
         const w = duel.ended && duel.winnerSide === "p1";

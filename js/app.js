@@ -1,17 +1,17 @@
 import {
   auth, db, ADMIN_EMAIL, ITB_DOMAIN, login, logout, onAuthStateChanged, getRedirectResult,
   doc, getDoc, setDoc, deleteDoc, serverTimestamp,
-} from "./firebase.js?v=7";
-import { DEFAULTS, STARTERS } from "./config.js?v=7";
-import * as P from "./pokemon.js?v=7";
-import { api, speciesNameEs, moveNameEs, abilityNameEs, evolutionLines } from "./data.js?v=7";
-import { esc, pretty, money } from "./util.js?v=7";
-import { adminView } from "./admin.js?v=7";
-import { ctx, runCleanups } from "./ctx.js?v=7";
-import { searchView, shopView, bagView, combatsView, storyView, mechUi } from "./world.js?v=7";
-import { daycareView, eggsPanel } from "./daycare.js?v=7";
-import { rankingView, profileView, tradeListView, tradeView, pvpLobbyView, pvpView } from "./social.js?v=7";
-import { monExtras, typesView, helpView, matchup } from "./monmenu.js?v=7";
+} from "./firebase.js?v=8";
+import { DEFAULTS, STARTERS } from "./config.js?v=8";
+import * as P from "./pokemon.js?v=8";
+import { api, speciesNameEs, moveNameEs, abilityNameEs, evolutionLines } from "./data.js?v=8";
+import { esc, pretty, money } from "./util.js?v=8";
+import { adminView } from "./admin.js?v=8";
+import { ctx, runCleanups } from "./ctx.js?v=8";
+import { searchView, shopView, bagView, combatsView, storyView, mechUi } from "./world.js?v=8";
+import { daycareView, eggsPanel } from "./daycare.js?v=8";
+import { rankingView, profileView, tradeListView, tradeView, pvpLobbyView, pvpView } from "./social.js?v=8";
+import { monExtras, typesView, helpView, matchup } from "./monmenu.js?v=8";
 
 const state = {
   user: null, email: "", username: "", isAdmin: false,
