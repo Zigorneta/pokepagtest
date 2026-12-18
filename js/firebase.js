@@ -4,7 +4,7 @@ import {
   signOut, onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp,
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, query, where, onSnapshot, runTransaction, arrayUnion, writeBatch,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // Configuración pública de Firebase (no es secreta; la seguridad está en las reglas de Firestore).
@@ -38,4 +38,4 @@ export async function login() {
   }
 }
 export const logout = () => signOut(auth);
-export { onAuthStateChanged, getRedirectResult, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp };
+export { onAuthStateChanged, getRedirectResult, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp, query, where, onSnapshot, runTransaction, arrayUnion, writeBatch };

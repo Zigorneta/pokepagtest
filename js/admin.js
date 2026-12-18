@@ -1,5 +1,6 @@
 // Panel de administrador: lista de acceso, jugadores y configuración del juego.
-import { doc, getDocs, setDoc, deleteDoc, collection, serverTimestamp, ITB_DOMAIN } from "./firebase.js";
+import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp, ITB_DOMAIN } from "./firebase.js";
+import { createMon } from "./pokemon.js";
 import { DEFAULTS } from "./config.js";
 import { esc } from "./util.js";
 
@@ -28,6 +29,16 @@ export async function adminView(root, { state, db }) {
       <table><tr><th>Correo</th><th>Estado</th><th></th></tr>${wlRows || `<tr><td colspan="3" class="muted">Aún no hay nadie en la lista.</td></tr>`}</table></div>
     <div class="card"><h2>Jugadores (${players.length})</h2>
       <table><tr><th>Usuario</th><th>ELO</th><th>Medallas</th><th></th></tr>${plRows || `<tr><td colspan="4" class="muted">Todavía no hay jugadores.</td></tr>`}</table></div>
+    <div class="card"><h2>Gestionar un jugador</h2>
+      <div class="help">Da o quita dinero, objetos y Pokémon a un jugador. Todo queda registrado en el registro de administrador.</div>
+      <label>Jugador <select id="ad-p">${players.map((p) => `<option value="${esc(p.uid)}">${esc(p.username)}</option>`).join("")}</select></label>
+      <div class="row"><label>Dinero (+/−) <input id="ad-money" type="number" value="0" style="width:8rem"></label>
+        <label>Objeto (id, p. ej. poke-ball) <input id="ad-item" placeholder="poke-ball" style="width:12rem"></label>
+        <label>Cantidad (+/−) <input id="ad-qty" type="number" value="1" style="width:6rem"></label></div>
+      <p><button data-g="items">Aplicar dinero / objeto</button></p>
+      <div class="row"><label>Pokémon (nº Pokédex) <input id="ad-sp" type="number" style="width:7rem" placeholder="25"></label><label>Nivel <input id="ad-lv" type="number" value="5" style="width:5rem"></label>
+        <label><input id="ad-shiny" type="checkbox"> Shiny</label></div>
+      <p><button data-g="give">Dar Pokémon</button> <button class="secondary" data-g="list">Ver / quitar Pokémon del jugador</button> <span id="ad-msg" class="muted"></span></p><div id="ad-mons"></div></div>
     <div class="card"><h2>Configuración del juego</h2>
       <label>Valores (JSON). Los que no pongas usan el valor por defecto.</label>
       <textarea id="cfg">${esc(JSON.stringify(cfg, null, 2))}</textarea>
@@ -57,6 +68,33 @@ export async function adminView(root, { state, db }) {
       await log(w.blocked ? "unblock" : "block", e); reload();
     }
   }));
+  const loadSv = async (uid) => { const r = doc(db, "saves", uid); const sn = await getDoc(r); if (!sn.exists()) throw new Error("Ese jugador aún no ha elegido inicial."); const sv = sn.data(); sv.boxes = (sv.boxes || []).map((b) => (Array.isArray(b) ? b : b.mons || [])); return { r, sv }; };
+  const saveSv = (r, sv) => setDoc(r, { ...sv, boxes: sv.boxes.map((mons) => ({ mons })) });
+  const showMons = (uid, sv) => { root.querySelector("#ad-mons").innerHTML = `<table>${[...sv.team.map((m) => [m, "equipo"]), ...sv.boxes.flat().map((m) => [m, "PC"])].map(([m, w]) => `<tr><td>${esc(m.name)} Nv.${m.level}${m.shiny ? " ✨" : ""}</td><td>${w}</td><td><button class="danger" data-g="del" data-u="${esc(uid)}" data-m="${esc(m.uid)}">Quitar</button></td></tr>`).join("")}</table>`; bindG(); };
+  const bindG = () => root.querySelectorAll("[data-g]").forEach((el) => { el.onclick = async () => {
+    const msg = root.querySelector("#ad-msg"); const uid = root.querySelector("#ad-p").value; const g = el.dataset.g;
+    try {
+      msg.textContent = "Trabajando…";
+      const { r, sv } = await loadSv(el.dataset.u || uid);
+      if (g === "items") {
+        const dm = Math.round(+root.querySelector("#ad-money").value || 0); const id = root.querySelector("#ad-item").value.trim(); const q = Math.round(+root.querySelector("#ad-qty").value || 0);
+        sv.money = Math.max(0, sv.money + dm); if (id && q) { sv.items ||= {}; sv.items[id] = Math.max(0, (sv.items[id] || 0) + q); if (!sv.items[id]) delete sv.items[id]; }
+        await saveSv(r, sv); await log("admin-items", `${uid} money ${dm} item ${id} ${q}`);
+      } else if (g === "give") {
+        const sp = +root.querySelector("#ad-sp").value, lv = Math.min(100, Math.max(1, +root.querySelector("#ad-lv").value || 5)); if (!sp) throw new Error("Pon el nº de Pokédex.");
+        const m = await createMon({ speciesId: sp, level: lv, shinyOdds: root.querySelector("#ad-shiny").checked ? 1 : state.config.shinyOdds });
+        if (sv.team.length < 6 && !sv.team.some((x) => x.speciesId === sp)) sv.team.push(m); else { let b = sv.boxes.find((x) => x.length < 30); if (!b) { b = []; sv.boxes.push(b); } b.push(m); }
+        await saveSv(r, sv); await log("admin-give-mon", `${uid} #${sp} Nv${lv}`);
+      } else if (g === "del") {
+        sv.team = sv.team.filter((m) => m.uid !== el.dataset.m); sv.boxes = sv.boxes.map((b) => b.filter((m) => m.uid !== el.dataset.m));
+        if (!sv.team.length) { const first = sv.boxes.find((b) => b.length); if (first) sv.team.push(first.shift()); }
+        await saveSv(r, sv); await log("admin-del-mon", `${uid} ${el.dataset.m}`);
+      }
+      if (g === "list" || g === "del" || g === "give") showMons(el.dataset.u || uid, sv);
+      msg.innerHTML = `<span class="ok">Hecho.</span>`;
+    } catch (e) { msg.innerHTML = `<span class="error">${esc(e.message)}</span>`; }
+  }; });
+  bindG();
   root.querySelectorAll("[data-p]").forEach((el) => el.addEventListener("click", async () => {
     if (!confirm(`¿Resetear el progreso de ${el.dataset.n}? No se puede deshacer.`)) return;
     await deleteDoc(doc(db, "saves", el.dataset.u));

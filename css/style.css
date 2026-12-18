@@ -51,3 +51,22 @@ td, th { padding: .3rem .4rem; text-align: left; border-bottom: 1px solid #333a7
 .box-slot { min-height: 110px; }
 .help { background: #23285a; border-left: 4px solid var(--accent); padding: .6rem .8rem; border-radius: 8px; font-size: .92rem; margin: .6rem 0; }
 @media (max-width: 520px) { .tile img { width: 72px; height: 72px; } }
+
+/* ---- Combate y secciones nuevas ---- */
+.clk{cursor:pointer}
+.okmsg{color:#4cc16a}
+.battle .field{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-items:center;margin:.5rem 0}
+.bspr{width:96px;height:96px;image-rendering:pixelated;object-fit:contain}
+.side{display:flex;align-items:center;gap:.4rem}
+.bpanel{flex:1;background:#1b2130;border-radius:.6rem;padding:.4rem .6rem;min-width:0}
+.hpbar{height:.6rem;background:#0b0e16;border-radius:.4rem;overflow:hidden}
+.hpbar span{display:block;height:100%;transition:width .3s}
+.blog{height:9rem;overflow:auto;background:#0e121b;border-radius:.5rem;padding:.4rem .6rem;font-size:.9rem;margin:.5rem 0}
+.blog .turnl{color:#8aa;margin-top:.3rem}
+.movegrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.4rem 0}
+.mvwrap{display:flex;gap:.2rem}.mv{flex:1;text-align:left;border:2px solid #444;background:#1b2130}
+.zbtn{padding:.2rem .5rem}
+.mechtoggle{display:block;margin:.3rem 0;color:#f7d02c}
+.chk{margin-right:.8rem}
+table tr.clk:hover{background:#1b2130}
+@media (max-width:600px){.battle .field{grid-template-columns:1fr}.bspr{width:72px;height:72px}}

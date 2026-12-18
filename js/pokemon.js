@@ -99,8 +99,8 @@ function rollGender(genderRate) {
  * Crea un Pokémon nuevo con datos reales de PokeAPI.
  * opts: { speciesId, level, nature?, shinyOdds? }
  */
-export async function createMon({ speciesId, level, nature, shinyOdds = 4096, owner = null }) {
-  const [poke, species] = await Promise.all([api(`pokemon/${speciesId}`), api(`pokemon-species/${speciesId}`)]);
+export async function createMon({ speciesId, level, nature, shinyOdds = 4096, owner = null, pokeKey = null, formLabel = "", ivMin = 0 }) {
+  const [poke, species] = await Promise.all([api(`pokemon/${pokeKey || speciesId}`), api(`pokemon-species/${speciesId}`)]);
   const abilities = poke.abilities;
   const normal = abilities.filter((a) => !a.is_hidden);
   const hidden = abilities.filter((a) => a.is_hidden);
@@ -111,17 +111,21 @@ export async function createMon({ speciesId, level, nature, shinyOdds = 4096, ow
   return {
     uid: newId(),
     speciesId,
+    formId: poke.id,
     species: poke.name,
-    name: speciesNameEs(species),
+    name: speciesNameEs(species) + formLabel,
+    baseExp: poke.base_experience ?? null,
+    yieldEv: Object.fromEntries(poke.stats.filter((x) => x.effort).map((x) => [STAT_API[x.stat.name], x.effort])),
     nickname: null,
     level,
     xp: 0,
+    learn: [],
     nature: nature || natureKeys[rand(natureKeys.length)],
     gender: rollGender(species.gender_rate),
     shiny: rand(shinyOdds) === 0,
     ability: abilityPick.ability.name,
     abilityHidden: useHidden,
-    ivs: randomIVs(),
+    ivs: Object.fromEntries(STATS.map((st) => [st, Math.max(ivMin, rand(32))])),
     evs: zeroEVs(),
     moves: pickMoves(poke, level),
     item: null,

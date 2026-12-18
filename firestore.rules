@@ -47,6 +47,23 @@ service cloud.firestore {
       allow create, update, delete: if mine(uid) || isAdmin();
     }
 
+    // Intercambios: solo los dos participantes; cada uno solo cambia sus propios campos.
+    match /trades/{id} {
+      allow read: if allowed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if allowed() && request.resource.data.a == request.auth.uid;
+      allow update: if allowed() && (
+        (resource.data.a == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aMon', 'aOk', 'bOk', 'aClaimed', 'status']))
+        || (resource.data.b == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bMon', 'aOk', 'bOk', 'bClaimed', 'status'])));
+      allow delete: if allowed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+    }
+
+    // Combates PvP: solo los dos participantes.
+    match /battles/{id} {
+      allow read: if allowed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if allowed() && request.resource.data.a == request.auth.uid;
+      allow update, delete: if allowed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+    }
+
     // Registro de acciones del administrador.
     match /adminLog/{id} {
       allow read, create: if isAdmin();

@@ -7,6 +7,11 @@ import * as P from "./pokemon.js";
 import { api, speciesNameEs, moveNameEs, abilityNameEs, evolutionLines } from "./data.js";
 import { esc, pretty, money } from "./util.js";
 import { adminView } from "./admin.js";
+import { ctx, runCleanups } from "./ctx.js";
+import { searchView, shopView, bagView, combatsView, storyView, mechUi } from "./world.js";
+import { daycareView, eggsPanel } from "./daycare.js";
+import { rankingView, profileView, tradeListView, tradeView, pvpLobbyView, pvpView } from "./social.js";
+import { monExtras, typesView, helpView, matchup } from "./monmenu.js";
 
 const state = {
   user: null, email: "", username: "", isAdmin: false,
@@ -16,6 +21,7 @@ const state = {
 };
 const $app = document.getElementById("app");
 const $top = document.getElementById("top");
+ctx.state = state; ctx.$app = $app;
 
 // ---------- Acceso y carga de datos ----------
 async function checkAccess() {
@@ -80,14 +86,14 @@ function renderTop() {
     return;
   }
   $top.innerHTML = `<a class="brand" href="#/">PokéITB</a>
-    <nav>${link("#/", "Inicio")}${state.save ? link("#/team", "Equipo") + link("#/pc", "PC") : ""}${state.isAdmin ? link("#/admin", "Admin") : ""}</nav>
+    <nav>${link("#/", "Inicio")}${state.save ? link("#/team", "Equipo") + link("#/pc", "PC") + link("#/search", "Buscar") + link("#/shop", "Tienda") + link("#/battle", "Combates") + link("#/story", "Historia") + link("#/ranking", "Ranking") + (state.inPvp ? "" : link("#/types", "Tipos")) + link("#/help", "Ayuda") : ""}${state.isAdmin ? link("#/admin", "Admin") : ""}</nav>
     <div class="who"><span>${esc(state.username)}</span>${state.save ? `<strong>${money(state.save.money)}</strong>` : ""}
     <button class="secondary" data-a="logout">Salir</button></div>`;
 }
 
 // ---------- Router ----------
 async function route() {
-  renderTop();
+  runCleanups(); renderTop();
   try {
     const hash = location.hash || "#/";
     if (hash === "#/creditos") return await credits();
@@ -100,7 +106,21 @@ async function route() {
     if (hash === "#/team") return await teamView();
     if (hash === "#/pc") return await pcView();
     if (hash.startsWith("#/mon/")) return await monView(hash.slice(6));
-    if (hash === "#/admin" && state.isAdmin) return await adminView($app, { state, db });
+    if (hash === "#/search") return await searchView();
+    if (hash === "#/shop") return await shopView();
+    if (hash === "#/bag") return await bagView();
+    if (hash === "#/battle") return await combatsView();
+    if (hash === "#/story") return await storyView();
+    if (hash.startsWith("#/story/")) return await storyView(hash.slice(8));
+    if (hash === "#/ranking") return await rankingView();
+    if (hash.startsWith("#/player/")) return await profileView(hash.slice(9));
+    if (hash === "#/daycare") return await daycareView();
+    if (hash === "#/trade") return await tradeListView();
+    if (hash.startsWith("#/trade/")) return await tradeView(hash.slice(8));
+    if (hash === "#/pvp") return await pvpLobbyView();
+    if (hash.startsWith("#/pvp/")) return await pvpView(hash.slice(6));
+    if (hash === "#/types") return await typesView();
+    if (hash === "#/help") return helpView();
     return await homeView();
   } catch (e) { errorView(e); }
 }
@@ -152,7 +172,7 @@ async function starterView() {
 
 async function monCard(m, actions) {
   return `<div class="tile">
-    <img src="${P.spriteUrl(m.speciesId, m.shiny)}" alt="${esc(m.name)}">
+    <img src="${P.spriteUrl(m.formId || m.speciesId, m.shiny)}" alt="${esc(m.name)}">
     <div><strong>${esc(m.nickname || m.name)}</strong> ${P.GENDER_ICON[m.gender] || ""}</div>
     <div class="muted">Nv. ${m.level}</div>
     <div>${m.shiny ? `<span class="badge shiny">Shiny</span>` : ""}${m.legend ? `<span class="badge legend">Legendario</span>` : ""}</div>
@@ -161,16 +181,15 @@ async function monCard(m, actions) {
 
 async function homeView() {
   const team = await Promise.all(state.save.team.map((m) => monCard(m, "")));
-  const soon = ["Buscar Pokémon", "Tienda", "Combates", "Modo historia", "Ranking", "Guardería", "Intercambios"]
-    .map((t) => `<div class="tile soon"><strong>${t}</strong><div class="muted">Próximamente</div></div>`).join("");
+  const tile = (to, t, d) => `<div class="tile clk" data-a="go" data-to="${to}"><strong>${t}</strong><div class="muted">${d}</div></div>`;
+  const soon = [tile("#/search", "Buscar Pokémon", "Salvajes y capturas"), tile("#/shop", "Tienda", "Objetos y Poké Balls"), tile("#/battle", "Combates", "Entrenadores y PvP"), tile("#/story", "Modo historia", "Gimnasios y legendarios"), tile("#/ranking", "Ranking", "ELO y perfiles"), tile("#/daycare", "Guardería", "Cría y huevos"), tile("#/trade", "Intercambios", "Con otros jugadores"), tile("#/bag", "Mochila", "Tus objetos")].join("");
   $app.innerHTML = `<div class="card"><h1>Hola, ${esc(state.username)}</h1>
     <div class="help"><strong>¿Cómo se juega?</strong> Tienes un <em>equipo</em> de hasta 6 Pokémon y un <em>PC</em> donde guardar el resto.
-    Cada Pokémon tiene nivel, naturaleza y estadísticas propias. Pronto podrás buscar Pokémon, comprar objetos, completar el modo historia y combatir contra tus compañeros.
+    Cada Pokémon tiene nivel, naturaleza y estadísticas propias. Busca y captura Pokémon, compra objetos, completa el modo historia, cría huevos, intercambia y combate contra tus compañeros. Si lo necesitas, mira la sección <a href="#/help">Ayuda</a>.
     Dentro de cada Pokémon encontrarás una explicación de sus estadísticas.</div>
     <h2>Tu equipo</h2><div class="grid">${team.join("")}</div></div>
     <div class="card"><h2>Secciones</h2><div class="grid">
-      <a class="tile" style="text-decoration:none;color:inherit" href="#/team"><strong>Equipo</strong><div class="muted">Tus Pokémon activos</div></a>
-      <a class="tile" style="text-decoration:none;color:inherit" href="#/pc"><strong>PC</strong><div class="muted">Cajas</div></a>${soon}</div></div>
+      ${tile("#/team", "Equipo", "Tus Pokémon activos")}${tile("#/pc", "PC", "Cajas y huevos")}${soon}</div></div>
     <div class="card"><h2>Mi cuenta</h2>
       <p class="muted">Puedes empezar de cero o borrar tus datos cuando quieras.</p>
       <div class="row"><button class="secondary" data-a="reset">Resetear mi progreso</button>
@@ -187,8 +206,10 @@ async function teamView() {
 
 async function pcView() {
   const boxes = state.save.boxes;
-  const b = Math.min(state.box, boxes.length - 1);
-  const tabs = boxes.map((_, i) => `<button class="${i === b ? "on" : ""}" data-a="box" data-i="${i}">Caja ${i + 1}</button>`).join("");
+  const eggsTab = state.box === -1;
+  const b = eggsTab ? 0 : Math.min(state.box, boxes.length - 1);
+  const tabs = boxes.map((_, i) => `<button class="${i === b && !eggsTab ? "on" : ""}" data-a="box" data-i="${i}">Caja ${i + 1}</button>`).join("") + `<button class="${eggsTab ? "on" : ""}" data-a="box" data-i="-1">🥚 Huevos (${(state.save.eggs || []).length})</button>`;
+  if (eggsTab) { $app.innerHTML = `<div class="card"><h1>PC · Huevos</h1><div class="tabs">${tabs}</div>${await eggsPanel()}<p id="msg"></p></div>`; return; }
   const cards = await Promise.all(boxes[b].map((m) => monCard(m, `<button class="secondary" data-a="to-team" data-uid="${m.uid}">Al equipo</button>`)));
   $app.innerHTML = `<div class="card"><h1>PC</h1>
     <div class="help">Aquí se guardan los Pokémon que no llevas en el equipo. En el PC sí puedes tener especies repetidas. Cada caja tiene 30 huecos.</div>
@@ -212,7 +233,7 @@ async function monView(uid) {
   if (!f) return ($app.innerHTML = `<div class="card"><p>No encuentro ese Pokémon.</p><a class="btn secondary" href="#/">Volver</a></div>`);
   const m = f.mon;
   $app.innerHTML = `<p class="muted">Cargando…</p>`;
-  const [poke, abilityEs, evo] = await Promise.all([api(`pokemon/${m.speciesId}`), abilityNameEs(m.ability), evolutionLines(m.speciesId)]);
+  const [poke, abilityEs, evo] = await Promise.all([api(`pokemon/${m.species}`), abilityNameEs(m.ability), evolutionLines(m.speciesId)]);
   const base = P.baseStatsOf(poke);
   const stats = P.calcStats(base, m.ivs, m.evs, m.level, m.nature);
   const moves = await Promise.all(m.moves.map(moveNameEs));
@@ -230,7 +251,7 @@ async function monView(uid) {
     ? `<button class="secondary" data-a="to-pc" data-uid="${m.uid}" data-back="1">Mandar al PC</button>`
     : `<button class="secondary" data-a="to-team" data-uid="${m.uid}" data-back="1">Llevar al equipo</button>`;
   $app.innerHTML = `<div class="card"><div class="mon-head">
-      <img src="${P.artUrl(m.speciesId, m.shiny)}" alt="${esc(m.name)}">
+      <img src="${P.artUrl(m.formId || m.speciesId, m.shiny)}" alt="${esc(m.name)}">
       <div><h1>${esc(m.nickname || m.name)} ${P.GENDER_ICON[m.gender] || ""}</h1>
         <div>Nv. ${m.level} · ${m.types.map((t) => `<span class="badge">${esc(pretty(t))}</span>`).join("")}
         ${m.shiny ? `<span class="badge shiny">Shiny</span>` : ""}${m.legend ? `<span class="badge legend">Legendario</span>` : ""}</div>
@@ -243,7 +264,11 @@ async function monView(uid) {
       <table><tr><th></th><th>Total</th><th>Base</th><th>IV</th><th>EV</th><th></th></tr>${rows}</table>
       <p class="muted">EVs totales: ${evTotal}/${P.MAX_EV_TOTAL}</p></div>
     <div class="card"><h2>Movimientos</h2><ul>${moves.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="card"><h2>Evolución</h2>${evoHtml}</div>`;
+    <div class="card"><h2>Evolución</h2>${evoHtml}</div>
+    <div class="card"><h2>Debilidades</h2><div id="weak" class="muted">Calculando…</div></div>
+    <div id="extras"><p class="muted">Cargando opciones…</p></div>`;
+  monExtras(m).then((h) => { const el = document.getElementById("extras"); if (el) el.innerHTML = h; });
+  matchup(m.types).then((mm) => { const el = document.getElementById("weak"); if (el) el.innerHTML = Object.entries(mm).filter(([, v]) => v !== 1).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<span class="badge">${pretty(t)} ×${v}</span>`).join(" ") || "Sin debilidades ni resistencias."; });
 }
 
 // ---------- Acciones ----------
@@ -295,6 +320,7 @@ document.addEventListener("click", async (ev) => {
   if (!el) return;
   const a = el.dataset.a;
   try {
+    if (ctx.actions[a]) { if (el.tagName === "SELECT") return; await ctx.actions[a](el); return; }
     if (a === "login") await login();
     else if (a === "logout") { await logout(); location.hash = "#/"; }
     else if (a === "gen") { state.starterGen = +el.dataset.i; state.starterId = null; starterView(); }
@@ -307,6 +333,9 @@ document.addEventListener("click", async (ev) => {
     else if (a === "wipe") { if (confirm("Se borrarán todos tus datos del juego y cerrarás sesión. ¿Seguro?")) { await wipeData(); await logout(); } }
   } catch (e) { errorView(e); }
 });
-document.addEventListener("change", (ev) => {
-  if (ev.target.dataset.a === "nature") state.starterNature = ev.target.value;
+document.addEventListener("change", async (ev) => {
+  const a = ev.target.dataset.a;
+  if (a === "nature") state.starterNature = ev.target.value;
+  else if (a && ctx.actions[a] && ev.target.tagName === "SELECT") await ctx.actions[a](ev.target);
 });
+ctx.persist = persist; ctx.route = route; ctx.renderTop = renderTop; ctx.say = say;
