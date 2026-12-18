@@ -1,12 +1,12 @@
 // Mundo: regiones, búsqueda de Pokémon, tienda, mochila, combates contra entrenadores y modo historia.
-import { ctx, html, toast } from "./ctx.js?v=10";
-import { esc, money, pretty } from "./util.js?v=10";
-import * as P from "./pokemon.js?v=10";
-import { api, speciesNameEs, typeNameEs } from "./data.js?v=10";
-import { runBattle } from "./battleui.js?v=10";
-import { MECHS } from "./engine.js?v=10";
-import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=10";
-import { gainXp, xpReward, addEvs } from "./progress.js?v=10";
+import { ctx, html, toast } from "./ctx.js?v=11";
+import { esc, money, pretty } from "./util.js?v=11";
+import * as P from "./pokemon.js?v=11";
+import { api, speciesNameEs, typeNameEs } from "./data.js?v=11";
+import { runBattle } from "./battleui.js?v=11";
+import { MECHS } from "./engine.js?v=11";
+import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=11";
+import { gainXp, xpReward, addEvs } from "./progress.js?v=11";
 
 const UB = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 export const REGIONS = {
@@ -39,14 +39,36 @@ export function mechUi(id = "mech") {
 ctx.actions.mech = (el) => { ctx.state.mech = el.value; };
 
 // ---------- Búsqueda de Pokémon salvajes ----------
+const minLvCache = {};
+/** Nivel mínimo realista para encontrar una especie: el mayor requisito de su línea evolutiva. */
+export async function minLevelOf(sp) {
+  if (minLvCache[sp.name] != null) return minLvCache[sp.name];
+  let res = 1;
+  try {
+    const chain = await api(sp.evolution_chain.url);
+    const walk = (node, acc) => {
+      if (node.species.name === sp.name) return acc;
+      for (const next of node.evolves_to) {
+        const d = next.evolution_details || [];
+        const lv = d.length ? Math.min(...d.map((x) => (x.trigger?.name === "level-up" ? (x.min_level ?? 20) : 30))) : 20;
+        const r = walk(next, Math.max(acc, lv));
+        if (r != null) return r;
+      }
+      return null;
+    };
+    res = walk(chain.chain, 1) ?? 1;
+  } catch { res = 1; }
+  return (minLvCache[sp.name] = res);
+}
 async function pickWild(regionKey, zoneKey, level) {
   const R = REGIONS[regionKey]; const zoneHab = ZONES[zoneKey][1];
-  for (let tries = 0; tries < 80; tries++) {
+  for (let tries = 0; tries < 250; tries++) {
     let id, form = null;
     if (R.forms && Math.random() < 0.3) { id = choice(R.forms); form = R.suffix; } else id = rnd(R.r[0], R.r[1]);
     if (UB.has(id)) continue;
     const sp = await api(`pokemon-species/${id}`);
     if (sp.is_legendary || sp.is_mythical || sp.is_baby) continue;
+    if (level < await minLevelOf(sp)) continue;
     let pokeKey = null, label = "";
     if (form) { const v = sp.varieties.find((x) => x.pokemon.name.includes(form)); if (!v) continue; pokeKey = v.pokemon.name; label = ` (${REGIONS[regionKey].es})`; }
     let fits;
@@ -141,11 +163,13 @@ export async function genTeam({ region = null, n = 3, level = 20, type = null, s
     if (ids.length < 3) ids = t.pokemon.map((p) => +p.pokemon.url.split("/").filter(Boolean).pop()).filter((id) => id <= 1025 && !UB.has(id));
   } else ids = Array.from({ length: range[1] - range[0] + 1 }, (_, i) => range[0] + i).filter((id) => !UB.has(id));
   const team = []; const used = new Set(); let guard = 0;
-  while (team.length < n && guard++ < 60) {
+  while (team.length < n && guard++ < 250) {
     const id = choice(ids); if (used.has(id)) continue; used.add(id);
     const sp = await api(`pokemon-species/${id}`);
     if (sp.is_legendary || sp.is_mythical || sp.is_baby) continue;
-    const m = await P.createMon({ speciesId: id, level: clamp(level + rnd(-spread, spread)), shinyOdds: 1e9, ivMin });
+    const lv = clamp(level + rnd(-spread, spread));
+    if (lv < await minLevelOf(sp)) continue;
+    const m = await P.createMon({ speciesId: id, level: lv, shinyOdds: 1e9, ivMin });
     team.push(m);
   }
   return team;
