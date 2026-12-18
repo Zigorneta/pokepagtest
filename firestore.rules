@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'asier2007.13@gmail.com';
+    }
+    function inWhitelist() {
+      return exists(/databases/$(database)/documents/whitelist/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/whitelist/$(request.auth.token.email)).data.get('blocked', false) == false;
+    }
+    // Entra el administrador, o una cuenta @itb.cat que esté en la lista y no esté bloqueada.
+    function allowed() {
+      return isAdmin() || (signedIn() && request.auth.token.email.matches('.*@itb[.]cat') && inWhitelist());
+    }
+    function mine(uid) {
+      return allowed() && request.auth.uid == uid;
+    }
+
+    // Lista de acceso: cada usuario solo puede mirar su propia entrada.
+    match /whitelist/{email} {
+      allow get: if signedIn() && (request.auth.token.email == email || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Configuración del juego (precios, recompensas…): leen todos los jugadores, escribe el admin.
+    match /config/{docId} {
+      allow read: if allowed();
+      allow write: if isAdmin();
+    }
+
+    // Perfil público: lo ven todos los jugadores (medallas, ELO, primer Pokémon).
+    match /players/{uid} {
+      allow read: if allowed();
+      allow create, update: if mine(uid);
+      allow delete: if mine(uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Partida privada: solo su dueño (y el admin).
+    match /saves/{uid} {
+      allow read: if mine(uid) || isAdmin();
+      allow create, update, delete: if mine(uid) || isAdmin();
+    }
+
+    // Registro de acciones del administrador.
+    match /adminLog/{id} {
+      allow read, create: if isAdmin();
+    }
+  }
+}
