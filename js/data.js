@@ -53,6 +53,11 @@ const pickLang = (names, lang = "es") =>
 
 export const speciesNameEs = (species) => pickLang(species.names) || species.name;
 export const moveNameEs = async (slug) => pickLang((await api(`move/${slug}`)).names) || slug;
+export const moveDescEs = async (slug) => {
+  const m = await api(`move/${slug}`);
+  const f = [...(m.flavor_text_entries || [])].reverse().find((x) => x.language.name === "es");
+  return f ? f.flavor_text.replace(/\s+/g, " ").trim() : "";
+};
 export const abilityNameEs = async (slug) => pickLang((await api(`ability/${slug}`)).names) || slug;
 export const typeNameEs = async (slug) => pickLang((await api(`type/${slug}`)).names) || slug;
 
