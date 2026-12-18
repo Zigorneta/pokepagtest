@@ -91,6 +91,7 @@ async function route() {
     if (state.access === "out") return loginView();
     if (state.access === "denied") return deniedView();
     if (state.access === "error") return errorView(state.error);
+    if (hash === "#/admin" && state.isAdmin) return adminView($app, { state, db });
     if (!state.save) return starterView();
     if (hash === "#/team") return teamView();
     if (hash === "#/pc") return pcView();
