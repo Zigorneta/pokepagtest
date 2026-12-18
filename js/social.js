@@ -1,12 +1,12 @@
 // Ranking, perfiles, intercambios (con depósito) y PvP sincronizado por Firestore.
-import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, runTransaction, arrayUnion } from "./firebase.js?v=14";
-import { ctx, html, toast, onLeave } from "./ctx.js?v=14";
-import { esc, money, pretty } from "./util.js?v=14";
-import * as P from "./pokemon.js?v=14";
-import { medalLabel, receiveMon, REGIONS, mechUi } from "./world.js?v=14";
-import { evolutionOptions, evolve } from "./progress.js?v=14";
-import { loadSim, Duel, monToSet, describeLines, teamWarnings, MECHS } from "./engine.js?v=14";
-import { battleHtml, preloadMoveNames } from "./battleui.js?v=14";
+import { db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, onSnapshot, runTransaction, arrayUnion } from "./firebase.js?v=15";
+import { ctx, html, toast, onLeave } from "./ctx.js?v=15";
+import { esc, money, pretty } from "./util.js?v=15";
+import * as P from "./pokemon.js?v=15";
+import { medalLabel, receiveMon, REGIONS, mechUi, loadMech } from "./world.js?v=15";
+import { evolutionOptions, evolve } from "./progress.js?v=15";
+import { loadSim, Duel, monToSet, describeLines, teamWarnings, MECHS } from "./engine.js?v=15";
+import { battleHtml, preloadMoveNames } from "./battleui.js?v=15";
 
 const me = () => ctx.state.user.uid;
 const myName = () => ctx.state.username;
@@ -168,7 +168,7 @@ A["pvp-create"] = async () => {
   if (bet > ctx.state.save.money) return toast("No tienes tanto dinero para apostar.");
   const os = await getDoc(doc(db, "players", opp));
   const ref = doc(battlesCol());
-  await setDoc(ref, { a: me(), b: opp, aName: myName(), bName: os.data().username, status: "invited", level, timed, turnSec: ctx.state.config.turnSeconds, bet, mechA: ctx.state.mech || "none", created: Date.now(), choices: [], settled: {} });
+  await setDoc(ref, { a: me(), b: opp, aName: myName(), bName: os.data().username, status: "invited", level, timed, turnSec: ctx.state.config.turnSeconds, bet, mechA: loadMech(), created: Date.now(), choices: [], settled: {} });
   go(`#/pvp/${ref.id}`);
 };
 
@@ -281,7 +281,7 @@ export async function pvpView(id) {
 A["pvp-accept"] = async (el) => {
   const ref = doc(db, "battles", el.dataset.id); const b = (await getDoc(ref)).data();
   if (b.bet > ctx.state.save.money) return toast("No tienes dinero suficiente para esa apuesta.");
-  const mechB = ctx.state.mech || "none"; const mech = Math.random() < 0.5 ? b.mechA : mechB;
+  const mechB = loadMech(); const mech = Math.random() < 0.5 ? b.mechA : mechB;
   await updateDoc(ref, { status: "picking", mechB, mech });
 };
 A["pvp-decline"] = async (el) => { await updateDoc(doc(db, "battles", el.dataset.id), { status: "declined" }); setTimeout(() => deleteDoc(doc(db, "battles", el.dataset.id)).catch(() => {}), 1500); go("#/pvp"); };

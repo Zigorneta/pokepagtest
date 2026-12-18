@@ -1,12 +1,12 @@
 // Mundo: regiones, búsqueda de Pokémon, tienda, mochila, combates contra entrenadores y modo historia.
-import { ctx, html, toast } from "./ctx.js?v=14";
-import { esc, money, pretty } from "./util.js?v=14";
-import * as P from "./pokemon.js?v=14";
-import { api, speciesNameEs, typeNameEs } from "./data.js?v=14";
-import { runBattle } from "./battleui.js?v=14";
-import { MECHS } from "./engine.js?v=14";
-import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=14";
-import { gainXp, xpReward, addEvs } from "./progress.js?v=14";
+import { ctx, html, toast } from "./ctx.js?v=15";
+import { esc, money, pretty } from "./util.js?v=15";
+import * as P from "./pokemon.js?v=15";
+import { api, speciesNameEs, typeNameEs } from "./data.js?v=15";
+import { runBattle } from "./battleui.js?v=15";
+import { MECHS } from "./engine.js?v=15";
+import { CATS, itemName, itemIcon, priceOf, bagAdd, bagCount, itemInfo } from "./items.js?v=15";
+import { gainXp, xpReward, addEvs } from "./progress.js?v=15";
 
 const UB = new Set([793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806]);
 export const REGIONS = {
@@ -31,12 +31,17 @@ const cfg = () => ctx.state.config;
 ctx.actions.go = (el) => { const to = el.dataset.to; if (location.hash === to) ctx.route(); else location.hash = to; };
 
 // ---------- Mecánica de combate ----------
+const MECH_KEY = "pokeitb.mech";
+export function loadMech() {
+  if (!ctx.state.mech) { try { const v = localStorage.getItem(MECH_KEY); if (v && MECHS[v]) ctx.state.mech = v; } catch { /* sin almacenamiento */ } }
+  return ctx.state.mech || "none";
+}
 export function mechUi(id = "mech") {
-  const cur = ctx.state.mech || "none";
+  const cur = loadMech();
   return `<div class="help"><strong>Mecánica de combate:</strong> elige una para este combate. <em>Megaevolución</em> y <em>Cristales Z</em> necesitan llevar equipada la megapiedra / el cristal; <em>Dynamax</em> usa las reglas de Gen 8; la <em>Teracristalización</em> usa el teratipo de cada Pokémon.</div>
     <select id="${id}" data-a="mech">${Object.entries(MECHS).map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${v.es}</option>`).join("")}</select>`;
 }
-ctx.actions.mech = (el) => { ctx.state.mech = el.value; };
+ctx.actions.mech = (el) => { ctx.state.mech = el.value; try { localStorage.setItem(MECH_KEY, el.value); } catch { /* sin almacenamiento */ } };
 
 // ---------- Búsqueda de Pokémon salvajes ----------
 const minLvCache = {};
@@ -109,7 +114,7 @@ ctx.actions["search-go"] = async (el) => {
 };
 ctx.actions["wild-fight"] = async () => {
   const mon = ctx.state.wild; if (!mon) return;
-  const res = await runBattle({ title: `Salvaje: ${mon.name} Nv. ${mon.level}`, mine: ctx.state.save.team, foes: [mon], mech: ctx.state.mech || "none", wild: true, foeLabel: "Salvaje" });
+  const res = await runBattle({ title: `Salvaje: ${mon.name} Nv. ${mon.level}`, mine: ctx.state.save.team, foes: [mon], mech: loadMech(), wild: true, foeLabel: "Salvaje" });
   await afterBattle(res, { foes: [mon], trainer: false, back: "#/search", captureMon: res.caught });
 };
 
@@ -193,7 +198,7 @@ ctx.actions["trainer-fight"] = async (el) => {
   try {
     const avg = teamAvgLevel(); const foes = await genTeam({ region: ctx.state.tr, n: clamp(ctx.state.save.team.length, 1, 6), level: avg, spread: 3 });
     const name = choice(TRAINERS);
-    const res = await runBattle({ title: `Entrenador: ${name}`, mine: ctx.state.save.team, foes, mech: ctx.state.mech || "none", foeLabel: name });
+    const res = await runBattle({ title: `Entrenador: ${name}`, mine: ctx.state.save.team, foes, mech: loadMech(), foeLabel: name });
     await afterBattle(res, { foes, trainer: true, back: "#/battle", reward: cfg().trainerReward });
   } catch (e) { html(`<div class="card"><p class="error">${esc(e.message)}</p><button class="secondary" data-a="go" data-to="#/battle">Volver</button></div>`); }
 };
@@ -282,7 +287,7 @@ async function leaderBattle({ region, title, type, level, n, back, win, reward, 
   let res, foes;
   try {
     foes = await genTeam({ region, n, level, type, spread: 1, ivMin });
-    res = await runBattle({ title, mine: s.team, foes, mech: ctx.state.mech || "none", foeLabel: title });
+    res = await runBattle({ title, mine: s.team, foes, mech: loadMech(), foeLabel: title });
   } catch (e) { s.money += fee; await ctx.persist(); return html(`<div class="card"><p class="error">${esc(e.message)}</p><button class="secondary" data-a="go" data-to="${back}">Volver</button></div>`); }
   const extra = [];
   if (res.won) { s.money += fee; await win(extra); } else if (fee) extra.push(`Pierdes ${money(fee)}.`);
@@ -312,7 +317,7 @@ ctx.actions["quest-wild"] = async (el) => {
   if (q.step < 3 || q.caught) return;
   html(`<div class="card"><p class="muted">Se acerca algo enorme…</p></div>`);
   const mon = await P.createMon({ speciesId: id, level: clamp(highestLevel() + 10), shinyOdds: cfg().shinyOdds });
-  const res = await runBattle({ title: `¡${mon.name}! Nv. ${mon.level}`, mine: ctx.state.save.team, foes: [mon], mech: ctx.state.mech || "none", wild: true, foeLabel: "Legendario" });
+  const res = await runBattle({ title: `¡${mon.name}! Nv. ${mon.level}`, mine: ctx.state.save.team, foes: [mon], mech: loadMech(), wild: true, foeLabel: "Legendario" });
   const extra = [];
   if (res.caught) { q.caught = true; }
   else if (res.won) extra.push(`${mon.name} ha huido herido. ¡Vuelve a intentarlo!`);

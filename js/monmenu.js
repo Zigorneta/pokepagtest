@@ -1,10 +1,10 @@
 // Ficha ampliada del Pokémon: objetos, movimientos, evolución, IVs/EVs; y la calculadora de tipos.
-import { ctx, html, toast } from "./ctx.js?v=14";
-import { esc, money, pretty, typeEs } from "./util.js?v=14";
-import * as P from "./pokemon.js?v=14";
-import { api, moveNameEs, moveDescEs, typeNameEs } from "./data.js?v=14";
-import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=14";
-import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=14";
+import { ctx, html, toast } from "./ctx.js?v=15";
+import { esc, money, pretty, typeEs } from "./util.js?v=15";
+import * as P from "./pokemon.js?v=15";
+import { api, moveNameEs, moveDescEs, typeNameEs } from "./data.js?v=15";
+import { itemName, itemInfo, bagAdd, bagCount, useItem, CATS } from "./items.js?v=15";
+import { relearnable, evolutionOptions, evolve, xpInfo } from "./progress.js?v=15";
 
 const cfg = () => ctx.state.config;
 const find = (uid) => { const s = ctx.state.save; const m = s.team.find((x) => x.uid === uid) || s.boxes.flat().find((x) => x.uid === uid); return m; };
