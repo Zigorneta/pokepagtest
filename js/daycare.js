@@ -1,9 +1,9 @@
 // Guardería: cría, huevos e incubación.
-import { ctx, html, toast } from "./ctx.js";
-import { esc, money } from "./util.js";
-import * as P from "./pokemon.js";
-import { api } from "./data.js";
-import { receiveMon } from "./world.js";
+import { ctx, html, toast } from "./ctx.js?v=7";
+import { esc, money } from "./util.js?v=7";
+import * as P from "./pokemon.js?v=7";
+import { api } from "./data.js?v=7";
+import { receiveMon } from "./world.js?v=7";
 
 const cfg = () => ctx.state.config;
 const save = () => ctx.state.save;

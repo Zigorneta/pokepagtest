@@ -1,5 +1,5 @@
 // Lógica de Pokémon: naturalezas, estadísticas (fórmula de 9.ª gen), IVs, EVs, género y creación.
-import { api, speciesNameEs } from "./data.js";
+import { api, speciesNameEs } from "./data.js?v=7";
 
 export const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
 export const STAT_ES = { hp: "PS", atk: "Ataque", def: "Defensa", spa: "At. Esp.", spd: "Def. Esp.", spe: "Velocidad" };

@@ -1,8 +1,8 @@
 // Panel de administrador: lista de acceso, jugadores y configuración del juego.
-import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp, ITB_DOMAIN } from "./firebase.js";
-import { createMon } from "./pokemon.js";
-import { DEFAULTS } from "./config.js";
-import { esc } from "./util.js";
+import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp, ITB_DOMAIN } from "./firebase.js?v=7";
+import { createMon } from "./pokemon.js?v=7";
+import { DEFAULTS } from "./config.js?v=7";
+import { esc } from "./util.js?v=7";
 
 const EMAIL_RE = /^[a-z0-9._%+-]+@itb\.cat$/;
 
