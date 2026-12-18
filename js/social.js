@@ -269,7 +269,7 @@ export async function pvpView(id) {
     const s = sideOf(last), mep = s === "a" ? "p1" : "p2";
     if (!duel.needsChoice(mep) || (last.choices || []).some((c) => c.k === applied && c.s === s)) return;
     let c; const b = el.dataset.b;
-    if (b === "move") { const act = duel.request(mep)?.active?.[0]; c = `move ${el.dataset.i}`; if (el.dataset.z) c += " zmove"; else if (useMech && act) { if (act.canMegaEvo) c += " mega"; else if (act.canTerastallize) c += " terastallize"; else if (act.canDynamax) c += " dynamax"; } }
+    if (b === "move") { const act = duel.request(mep)?.active?.[0]; c = `move ${el.dataset.i}`; if (el.dataset.z) c += " zmove"; else if (useMech && act) { if (last.mech === "mega" && act.canMegaEvo) c += " mega"; else if (last.mech === "tera" && act.canTerastallize) c += " terastallize"; else if (last.mech === "dynamax" && act.canDynamax) c += " dynamax"; } }
     else if (b === "switch") c = `switch ${el.dataset.i}`; else return;
     useMech = false;
     await updateDoc(ref, { choices: arrayUnion({ k: applied, s, c, t: Date.now() }) });

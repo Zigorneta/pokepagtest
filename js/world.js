@@ -62,12 +62,13 @@ async function pickWild(regionKey, zoneKey, level) {
 
 export async function searchView() {
   const s = ctx.state; s.sr ||= "kanto"; s.sz ||= "grass";
+  const nm = {}; for (const k of Object.keys(s.save.items || {})) nm[k] = await itemName(k);
   html(`<div class="card"><h1>Buscar Pokémon</h1>
     <div class="help">Elige una <strong>región</strong> y una <strong>zona</strong> y busca. Aparecerán Pokémon salvajes de un nivel parecido al de tu equipo (±5). Puedes combatirlos y <strong>capturarlos con Poké Balls</strong> (cómpralas en la Tienda).</div>
     <div class="row"><label>Región <select data-a="sr">${Object.entries(REGIONS).map(([k, v]) => `<option value="${k}" ${k === s.sr ? "selected" : ""}>${v.es}</option>`).join("")}</select></label>
     <label>Zona <select data-a="sz">${Object.entries(ZONES).map(([k, v]) => `<option value="${k}" ${k === s.sz ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label></div>
     ${mechUi()}
-    <p class="muted">Tienes ${Object.entries(s.save.items || {}).filter(([k]) => itemInfo(k)?.ball).map(([k, n]) => `${n}× ${pretty(k)}`).join(", ") || "0 Poké Balls"}.</p>
+    <p class="muted">Tienes ${Object.entries(s.save.items || {}).filter(([k]) => itemInfo(k)?.ball).map(([k, n]) => `${n}× ${nm[k]}`).join(", ") || "0 Poké Balls"}.</p>
     <p><button data-a="search-go">Buscar</button></p><p id="msg" class="error"></p></div>${s.wild ? "" : ""}`);
 }
 ctx.actions.sr = (el) => { ctx.state.sr = el.value; };

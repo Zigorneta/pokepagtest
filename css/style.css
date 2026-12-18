@@ -70,3 +70,5 @@ td, th { padding: .3rem .4rem; text-align: left; border-bottom: 1px solid #333a7
 .chk{margin-right:.8rem}
 table tr.clk:hover{background:#1b2130}
 @media (max-width:600px){.battle .field{grid-template-columns:1fr}.bspr{width:72px;height:72px}}
+.mv,.mv strong,.mv small{color:#e8ecf8}
+.mv:disabled{opacity:.45}

@@ -30,10 +30,10 @@ export function battleHtml(duel, me, st) {
     else if (req && req.forceSwitch) actions = `<p>Elige el siguiente Pokémon:</p><div class="grid">${snap.party.filter((p) => !p.fainted && !p.active).map((p) => `<button class="secondary" data-b="switch" data-i="${p.i}">${esc(p.name)} (${p.pct}%)</button>`).join("")}</div>`;
     else if (req && req.active) {
       const act = req.active[0];
-      const mechKey = act.canMegaEvo ? "Megaevolucionar" : act.canTerastallize ? `Teracristalizar (${act.canTerastallize})` : act.canDynamax ? "Dynamax" : "";
+      const mechKey = mech === "mega" && act.canMegaEvo ? "Megaevolucionar" : mech === "tera" && act.canTerastallize ? `Teracristalizar (${act.canTerastallize})` : mech === "dynamax" && act.canDynamax ? "Dynamax" : "";
       const moves = act.moves.map((m, i) => {
         const mv = sim.Dex.moves.get(m.id);
-        const z = act.canZMove && act.canZMove[i] ? `<button class="secondary zbtn" data-b="move" data-i="${i + 1}" data-z="1" title="Movimiento Z">Z</button>` : "";
+        const z = mech === "z" && act.canZMove && act.canZMove[i] ? `<button class="secondary zbtn" data-b="move" data-i="${i + 1}" data-z="1" title="Movimiento Z">Z</button>` : "";
         return `<div class="mvwrap"><button class="mv" style="border-color:${TYPE_COLOR[mv.type]}" data-b="move" data-i="${i + 1}" ${m.disabled || m.pp === 0 ? "disabled" : ""}><strong>${esc(moveEs[m.id] || m.move)}</strong><br><small>${esc(mv.type)} · ${mv.category === "Status" ? "Estado" : mv.basePower ? "Pot. " + mv.basePower : "Variable"} · PP ${m.pp}/${m.maxpp}</small></button>${z}</div>`;
       }).join("");
       const sw = act.trapped ? `<p class="muted">¡No puedes cambiar de Pokémon!</p>` : `<details><summary>Cambiar Pokémon</summary><div class="grid">${snap.party.filter((p) => !p.fainted && !p.active).map((p) => `<button class="secondary" data-b="switch" data-i="${p.i}">${esc(p.name)} (${p.pct}%)</button>`).join("") || `<span class="muted">No quedan más</span>`}</div></details>`;
@@ -128,7 +128,7 @@ export async function runBattle(opts) {
       if (duel.ended || state.over) return;
       if (b === "move") {
         const act = duel.request("p1")?.active?.[0]; let c = `move ${el.dataset.i}`;
-        if (el.dataset.z) c += " zmove"; else if (state.useMech && act) { if (act.canMegaEvo) c += " mega"; else if (act.canTerastallize) c += " terastallize"; else if (act.canDynamax) c += " dynamax"; }
+        if (el.dataset.z) c += " zmove"; else if (state.useMech && act) { if (mech === "mega" && act.canMegaEvo) c += " mega"; else if (mech === "tera" && act.canTerastallize) c += " terastallize"; else if (mech === "dynamax" && act.canDynamax) c += " dynamax"; }
         step(c);
       } else if (b === "switch") step(`switch ${el.dataset.i}`);
       else if (b === "ball") throwBall(el.dataset.id);
