@@ -1,17 +1,17 @@
 import {
   auth, db, ADMIN_EMAIL, ITB_DOMAIN, login, logout, onAuthStateChanged, getRedirectResult,
   doc, getDoc, setDoc, deleteDoc, serverTimestamp,
-} from "./firebase.js?v=8";
-import { DEFAULTS, STARTERS } from "./config.js?v=8";
-import * as P from "./pokemon.js?v=8";
-import { api, speciesNameEs, moveNameEs, abilityNameEs, evolutionLines } from "./data.js?v=8";
-import { esc, pretty, money } from "./util.js?v=8";
-import { adminView } from "./admin.js?v=8";
-import { ctx, runCleanups } from "./ctx.js?v=8";
-import { searchView, shopView, bagView, combatsView, storyView, mechUi } from "./world.js?v=8";
-import { daycareView, eggsPanel } from "./daycare.js?v=8";
-import { rankingView, profileView, tradeListView, tradeView, pvpLobbyView, pvpView } from "./social.js?v=8";
-import { monExtras, typesView, helpView, matchup } from "./monmenu.js?v=8";
+} from "./firebase.js?v=9";
+import { DEFAULTS, STARTERS } from "./config.js?v=9";
+import * as P from "./pokemon.js?v=9";
+import { api, speciesNameEs, moveNameEs, abilityNameEs, evolutionLines } from "./data.js?v=9";
+import { esc, pretty, money, typeEs } from "./util.js?v=9";
+import { adminView } from "./admin.js?v=9";
+import { ctx, runCleanups } from "./ctx.js?v=9";
+import { searchView, shopView, bagView, combatsView, storyView, mechUi } from "./world.js?v=9";
+import { daycareView, eggsPanel } from "./daycare.js?v=9";
+import { rankingView, profileView, tradeListView, tradeView, pvpLobbyView, pvpView } from "./social.js?v=9";
+import { monExtras, typesView, helpView, matchup } from "./monmenu.js?v=9";
 
 const state = {
   user: null, email: "", username: "", isAdmin: false,
@@ -253,22 +253,21 @@ async function monView(uid) {
   $app.innerHTML = `<div class="card"><div class="mon-head">
       <img src="${P.artUrl(m.formId || m.speciesId, m.shiny)}" alt="${esc(m.name)}">
       <div><h1>${esc(m.nickname || m.name)} ${P.GENDER_ICON[m.gender] || ""}</h1>
-        <div>Nv. ${m.level} · ${m.types.map((t) => `<span class="badge">${esc(pretty(t))}</span>`).join("")}
+        <div>Nv. ${m.level} · ${m.types.map((t) => `<span class="badge">${esc(typeEs(t))}</span>`).join("")}
         ${m.shiny ? `<span class="badge shiny">Shiny</span>` : ""}${m.legend ? `<span class="badge legend">Legendario</span>` : ""}</div>
         <p>Naturaleza: <strong>${esc(P.natureText(m.nature))}</strong><br>Habilidad: <strong>${esc(abilityEs)}</strong>${m.abilityHidden ? " (oculta)" : ""}<br>
-        Teratipo: <strong>${esc(pretty(m.teraType))}</strong> · Objeto: <strong>${esc(m.item || "ninguno")}</strong></p>
+        Teratipo: <strong>${esc(typeEs(m.teraType))}</strong> · Objeto: <strong>${esc(m.item || "ninguno")}</strong></p>
         ${action} <a class="btn secondary" href="#/">Volver</a></div></div>
       <p id="msg" class="error"></p></div>
     <div class="card"><h2>Estadísticas</h2>
       <div class="help">Las <strong>estadísticas</strong> finales dependen de las <em>base</em> de la especie, los <em>IVs</em> (0–31, talento natural), los <em>EVs</em> (entrenamiento, máx. 252 por estadística y 510 en total) y la naturaleza (▲ sube, ▼ baja).</div>
       <table><tr><th></th><th>Total</th><th>Base</th><th>IV</th><th>EV</th><th></th></tr>${rows}</table>
       <p class="muted">EVs totales: ${evTotal}/${P.MAX_EV_TOTAL}</p></div>
-    <div class="card"><h2>Movimientos</h2><ul>${moves.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="card"><h2>Evolución</h2>${evoHtml}</div>
     <div class="card"><h2>Debilidades</h2><div id="weak" class="muted">Calculando…</div></div>
     <div id="extras"><p class="muted">Cargando opciones…</p></div>`;
   monExtras(m).then((h) => { const el = document.getElementById("extras"); if (el) el.innerHTML = h; });
-  matchup(m.types).then((mm) => { const el = document.getElementById("weak"); if (el) el.innerHTML = Object.entries(mm).filter(([, v]) => v !== 1).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<span class="badge">${pretty(t)} ×${v}</span>`).join(" ") || "Sin debilidades ni resistencias."; });
+  matchup(m.types).then((mm) => { const el = document.getElementById("weak"); if (el) el.innerHTML = Object.entries(mm).filter(([, v]) => v !== 1).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<span class="badge">${typeEs(t)} ×${v}</span>`).join(" ") || "Sin debilidades ni resistencias."; });
 }
 
 // ---------- Acciones ----------

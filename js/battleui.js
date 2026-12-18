@@ -1,11 +1,11 @@
 // Pantalla de combate (jugador contra IA o contra un rival remoto) sobre engine.js
-import { ctx, html, onLeave } from "./ctx.js?v=8";
-import { esc } from "./util.js?v=8";
-import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=8";
-import { moveNameEs } from "./data.js?v=8";
-import { spriteUrl } from "./pokemon.js?v=8";
-import { bagCount, itemName, itemInfo } from "./items.js?v=8";
-import { api } from "./data.js?v=8";
+import { ctx, html, onLeave } from "./ctx.js?v=9";
+import { esc, typeEs } from "./util.js?v=9";
+import { loadSim, Duel, monToSet, aiChoose, describeLines, MECHS } from "./engine.js?v=9";
+import { moveNameEs } from "./data.js?v=9";
+import { spriteUrl } from "./pokemon.js?v=9";
+import { bagCount, itemName, itemInfo } from "./items.js?v=9";
+import { api } from "./data.js?v=9";
 
 export const TYPE_COLOR = { Normal: "#a8a77a", Fire: "#ee8130", Water: "#6390f0", Electric: "#f7d02c", Grass: "#7ac74c", Ice: "#96d9d6", Fighting: "#c22e28", Poison: "#a33ea1", Ground: "#e2bf65", Flying: "#a98ff3", Psychic: "#f95587", Bug: "#a6b91a", Rock: "#b6a136", Ghost: "#735797", Dragon: "#6f35fc", Dark: "#705746", Steel: "#b7b7ce", Fairy: "#d685ad", "???": "#777" };
 export const hpColor = (p) => (p > 50 ? "#4cc16a" : p > 20 ? "#e5c038" : "#e5484d");
@@ -34,7 +34,7 @@ export function battleHtml(duel, me, st) {
       const moves = act.moves.map((m, i) => {
         const mv = sim.Dex.moves.get(m.id);
         const z = mech === "z" && act.canZMove && act.canZMove[i] ? `<button class="secondary zbtn" data-b="move" data-i="${i + 1}" data-z="1" title="Movimiento Z">Z</button>` : "";
-        return `<div class="mvwrap"><button class="mv" style="border-color:${TYPE_COLOR[mv.type]}" data-b="move" data-i="${i + 1}" ${m.disabled || m.pp === 0 ? "disabled" : ""}><strong>${esc(moveEs[m.id] || m.move)}</strong><br><small>${esc(mv.type)} · ${mv.category === "Status" ? "Estado" : mv.basePower ? "Pot. " + mv.basePower : "Variable"} · PP ${m.pp}/${m.maxpp}</small></button>${z}</div>`;
+        return `<div class="mvwrap"><button class="mv" style="border-color:${TYPE_COLOR[mv.type]}" data-b="move" data-i="${i + 1}" ${m.disabled || m.pp === 0 ? "disabled" : ""}><strong>${esc(moveEs[m.id] || m.move)}</strong><br><small>${esc(typeEs(mv.type))} · ${mv.category === "Status" ? "Estado" : mv.basePower ? "Pot. " + mv.basePower : "Variable"} · PP ${m.pp}/${m.maxpp}</small></button>${z}</div>`;
       }).join("");
       const sw = act.trapped ? `<p class="muted">¡No puedes cambiar de Pokémon!</p>` : `<details><summary>Cambiar Pokémon</summary><div class="grid">${snap.party.filter((p) => !p.fainted && !p.active).map((p) => `<button class="secondary" data-b="switch" data-i="${p.i}">${esc(p.name)} (${p.pct}%)</button>`).join("") || `<span class="muted">No quedan más</span>`}</div></details>`;
       actions = `${mechKey ? `<label class="mechtoggle"><input type="checkbox" data-b="mechtoggle" ${st.useMech ? "checked" : ""}> ${esc(mechKey)} este turno</label>` : ""}<div class="movegrid">${moves}</div>${sw}${st.extra || ""}`;
